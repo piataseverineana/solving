@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solving Corner | Probleme de Șah</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+    <link rel="stylesheet" href="css/style.css?v=11">
+    <link rel="stylesheet" href="lib/chessboard-1.0.0.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Header -->
+<header id="main-header">
+    <div class="header-inner">
+        <div class="logo">
+            <span class="logo-icon">&#9822;</span>
+            <h1 id="page-title">Solving Corner</h1>
+        </div>
+        <nav id="main-nav">
+            <button class="nav-btn active" data-section="home">Acasa</button>
+            <button class="nav-btn" data-section="leaderboard">Clasament</button>
+            <button class="nav-btn" data-section="blitz">&#9889; Blitz</button>
+            <button class="nav-btn" data-section="indrumar">Îndrumar</button>
+            <button class="nav-btn" data-section="auth" id="nav-auth-btn">Autentificare</button>
+        </nav>
+        <div id="user-info" class="hidden">
+            <span id="user-display"></span>
+            <span id="user-score-display" class="score-badge"></span>
+            <button id="logout-btn" class="btn btn-sm">Iesire</button>
+        </div>
+    </div>
+</header>
+
+<!-- Sectiunea Acasa -->
+<section id="section-home" class="section active">
+    <div class="container">
+        <div class="hero">
+            <h2>Solving Corner</h2>
+            <p class="hero-subtitle">In fiecare zi la ora 00:00 GMT, probleme noi din 6 categorii te asteapta! Te rog să iei în considerare că programul verifică corect numai problemele 2#. Pentru restul categoriilor este bine să notezi pe hârtie soluția și apoi la sfârșit să compari cu soluția afișată pe site. Programul ia în calcul numai prima mutare și în multe cazuri mai și greșește...</p>
+
+            <!-- Date Navigator -->
+            <div class="date-nav" id="home-date-nav">
+                <button id="home-date-prev" class="btn btn-sm btn-secondary">&larr;</button>
+                <span id="home-date-display" class="date-display">Azi</span>
+                <button id="home-date-next" class="btn btn-sm btn-secondary" disabled>&rarr;</button>
+            </div>
+
+            <!-- Category Cards -->
+            <div class="category-grid" id="category-grid">
+                <div class="category-card" data-cat="mat2">
+                    <div class="cat-icon">&#9812;</div>
+                    <h3>Mat in 2</h3>
+                    <div class="cat-status" id="cat-status-mat2"></div>
+                    <button class="btn btn-primary btn-sm cat-play-btn" data-cat="mat2">Joaca</button>
+                </div>
+                <div class="category-card" data-cat="mat3">
+                    <div class="cat-icon">&#9813;</div>
+                    <h3>Mat in 3</h3>
+                    <div class="cat-status" id="cat-status-mat3"></div>
+                    <button class="btn btn-primary btn-sm cat-play-btn" data-cat="mat3">Joaca</button>
+                </div>
+                <div class="category-card" data-cat="matn">
+                    <div class="cat-icon">&#9814;</div>
+                    <h3>Mat in n</h3>
+                    <div class="cat-status" id="cat-status-matn"></div>
+                    <button class="btn btn-primary btn-sm cat-play-btn" data-cat="matn">Joaca</button>
+                </div>
+                <div class="category-card" data-cat="study">
+                    <div class="cat-icon">&#9815;</div>
+                    <h3>Studii</h3>
+                    <div class="cat-status" id="cat-status-study"></div>
+                    <button class="btn btn-primary btn-sm cat-play-btn" data-cat="study">Joaca</button>
+                </div>
+                <div class="category-card" data-cat="helpmate">
+                    <div class="cat-icon">&#9818;</div>
+                    <h3>Helpmate</h3>
+                    <div class="cat-status" id="cat-status-helpmate"></div>
+                    <button class="btn btn-primary btn-sm cat-play-btn" data-cat="helpmate">Joaca</button>
+                </div>
+                <div class="category-card" data-cat="selfmate">
+                    <div class="cat-icon">&#9819;</div>
+                    <h3>Selfmate</h3>
+                    <div class="cat-status" id="cat-status-selfmate"></div>
+                    <button class="btn btn-primary btn-sm cat-play-btn" data-cat="selfmate">Joaca</button>
+                </div>
+            </div>
+
+            <p id="login-prompt" class="login-prompt hidden">Trebuie sa te autentifici pentru a rezolva probleme.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Sectiunea Autentificare -->
+<section id="section-auth" class="section">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Autentificare</button>
+                <button class="auth-tab" data-tab="register">Inregistrare</button>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-identifier">Email sau Utilizator</label>
+                    <input type="text" id="login-identifier" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Parola</label>
+                    <input type="password" id="login-password" required autocomplete="current-password">
+                </div>
+                <div id="login-error" class="form-error hidden"></div>
+                <button type="submit" class="btn btn-primary">Intra</button>
+                <p class="forgot-link"><a href="javascript:void(0)" id="forgot-password-link" style="color:#ffffff !important;">Ai uitat parola?</a></p>
+            </form>
+
+            <!-- Formular Recuperare Parola -->
+            <form id="forgot-form" class="auth-form hidden">
+                <p class="auth-info">Introdu adresa de email cu care te-ai înregistrat. Îți vom trimite un link de resetare. Nu uita să verifici și în Spam!</p>
+                <div class="form-group">
+                    <label for="forgot-email">Email</label>
+                    <input type="email" id="forgot-email" required autocomplete="email">
+                </div>
+                <div id="forgot-error" class="form-error hidden"></div>
+                <div id="forgot-success" class="form-success hidden"></div>
+                <button type="submit" class="btn btn-primary">Trimite link resetare</button>
+                <p class="forgot-link"><a href="javascript:void(0)" id="back-to-login-link">&larr; Inapoi la autentificare</a></p>
+            </form>
+
+            <!-- Formular Resetare Parola (afisat cand URL contine ?reset_token=) -->
+            <form id="reset-form" class="auth-form hidden">
+                <input type="hidden" id="reset-token-field">
+                <p class="auth-info">Seteaza o noua parola pentru contul tau.</p>
+                <div class="form-group">
+                    <label for="reset-password">Parola noua</label>
+                    <input type="password" id="reset-password" required minlength="6" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="reset-password2">Confirma parola</label>
+                    <input type="password" id="reset-password2" required minlength="6" autocomplete="new-password">
+                </div>
+                <div id="reset-error" class="form-error hidden"></div>
+                <button type="submit" class="btn btn-primary">Seteaza parola noua</button>
+            </form>
+
+            <form id="register-form" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="reg-username">Nume / Username</label>
+                    <input type="text" id="reg-username" required minlength="3" maxlength="50" autocomplete="username" placeholder="ex: Ion Popescu sau IonP">
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email <small>(pentru recuperare parola)</small></label>
+                    <input type="email" id="reg-email" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Parola</label>
+                    <input type="password" id="reg-password" required minlength="6" autocomplete="new-password">
+                </div>
+                <div id="register-error" class="form-error hidden"></div>
+                <button type="submit" class="btn btn-primary">Creeaza cont</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Sectiunea Concurs Zilnic -->
+<section id="section-contest" class="section">
+    <div class="container">
+        <!-- Breadcrumb categorie -->
+        <div id="contest-breadcrumb" class="contest-breadcrumb hidden">
+            <button class="btn btn-sm btn-secondary" id="btn-back-categories">&larr; Inapoi la Categorii</button>
+            <span id="contest-category-label"></span>
+        </div>
+
+        <!-- Nu sunt probleme disponibile -->
+        <div id="contest-unavailable" class="contest-intro hidden">
+            <h2>Problemele de azi nu sunt inca disponibile</h2>
+            <p>Problemele noi apar in fiecare zi la ora <strong>02:00 GMT</strong>.</p>
+            <div class="countdown-box">
+                <p>Urmatoarele probleme in:</p>
+                <div id="countdown-timer" class="countdown">--:--:--</div>
+            </div>
+        </div>
+
+        <!-- Deja completat azi -->
+        <div id="contest-done-today" class="contest-intro hidden">
+            <h2>Ai rezolvat problemele de azi!</h2>
+            <p id="today-score-msg"></p>
+            <button class="btn btn-primary" id="btn-review-today">Vezi solutiile</button>
+            <button class="btn btn-secondary" id="btn-done-leaderboard">Vezi Clasamentul Zilei</button>
+        </div>
+
+        <!-- Poate incepe -->
+        <div id="contest-intro" class="contest-intro hidden">
+            <h2 id="contest-intro-title">Problemele de Azi</h2>
+            <p id="contest-intro-desc">5 probleme te asteapta. Gaseste prima mutare corecta (key move). Timpul conteaza!</p>
+            <button id="btn-start-contest" class="btn btn-primary btn-lg">Incepe</button>
+        </div>
+
+        <!-- In progres -->
+        <div id="contest-active" class="hidden">
+            <div class="contest-header">
+                <div class="puzzle-counter">
+                    Problema <span id="puzzle-current">1</span> / <span id="puzzle-total">5</span>
+                </div>
+                <div class="timer-display">
+                    <span id="puzzle-timer">0:00</span>
+                </div>
+                <div class="score-display">
+                    Scor: <span id="current-score">0</span> / <span id="puzzle-total2">5</span>
+                </div>
+            </div>
+
+            <div class="contest-layout">
+                <div class="board-container">
+                    <div id="chess-board" style="width:480px;max-width:100%;"></div>
+                    <div class="board-info">
+                        <p class="stipulation" id="stipulation-text">Gaseste prima mutare!</p>
+                        <div id="move-input-btns" class="move-input-btns hidden">
+                            <button id="btn-submit-move" class="btn btn-primary">Trimite soluția</button>
+                            <button id="btn-clear-move" class="btn btn-secondary">Șterge soluția</button>
+                        </div>
+                    </div>
+                    <div id="move-progress" class="move-progress hidden">
+                        <div id="move-step-text" class="move-step-text">Mutarea 1 din 4</div>
+                        <div id="move-history" class="move-history"></div>
+                    </div>
+                </div>
+
+                <div class="puzzle-info">
+                    <div class="puzzle-meta">
+                        <div id="puzzle-authors" class="meta-item"></div>
+                        <div id="puzzle-source" class="meta-item"></div>
+                        <div id="puzzle-difficulty" class="meta-item"></div>
+                    </div>
+                    <div id="puzzle-feedback" class="puzzle-feedback hidden"></div>
+                    <button id="btn-next-puzzle" class="btn btn-primary hidden">Urmatoarea problema</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rezultat final -->
+        <div id="contest-result" class="hidden">
+            <div class="result-card">
+                <h2>Problemele de Azi - Gata!</h2>
+                <div class="result-score">
+                    <span id="final-score-value">0</span>
+                    <span class="result-label">/ <span id="final-total">5</span> corecte</span>
+                </div>
+                <div class="result-time">
+                    Timp total: <span id="final-time-value">0:00</span>
+                </div>
+                <div id="result-details"></div>
+                <button id="btn-review-puzzles" class="btn btn-primary btn-lg">Vezi solutiile</button>
+                <button id="btn-view-leaderboard" class="btn btn-secondary">Clasament Zilnic</button>
+                <button id="btn-view-alltime" class="btn btn-secondary">Clasament All Time</button>
+            </div>
+        </div>
+
+        <!-- Revizuire probleme rezolvate -->
+        <div id="contest-review" class="hidden">
+            <h2 class="review-title">Revizuire Probleme</h2>
+            <div class="review-nav">
+                <button id="review-prev" class="btn btn-sm btn-secondary">&larr; Anterioara</button>
+                <span id="review-counter">Problema 1 / 5</span>
+                <button id="review-next" class="btn btn-sm btn-secondary">Urmatoarea &rarr;</button>
+            </div>
+            <div class="contest-layout">
+                <div class="board-container">
+                    <div id="review-board" style="width:480px;max-width:100%;"></div>
+                </div>
+                <div class="puzzle-info">
+                    <div id="review-result-badge" class="review-badge"></div>
+                    <div class="puzzle-meta">
+                        <div id="review-authors" class="meta-item"></div>
+                        <div id="review-source" class="meta-item"></div>
+                        <div id="review-difficulty" class="meta-item"></div>
+                        <div id="review-user-move" class="meta-item"></div>
+                        <div id="review-solution" class="meta-item"></div>
+                        <div id="review-time" class="meta-item"></div>
+                    </div>
+                    <div id="review-solution-full" class="review-solution-full"></div>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 24px;">
+                <button id="btn-review-to-leaderboard" class="btn btn-primary">Clasament Zilnic</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sectiunea Blitz -->
+<section id="section-blitz" class="section">
+    <div class="container">
+
+        <!-- Status / Start -->
+        <div id="blitz-status" class="hidden">
+            <div class="blitz-hero">
+                <div class="blitz-badge">&#9889; Blitz</div>
+                <h2>Blitz — 25 Probleme</h2>
+                <p class="blitz-status-info">25 probleme Mat în 2 &nbsp;·&nbsp; 1 minut per problemă &nbsp;·&nbsp; 1 punct per problemă corectă</p>
+                <p class="blitz-participants" id="blitz-participants"></p>
+
+                <div id="blitz-unavailable" class="hidden">
+                    <p style="color:var(--text-secondary);">Problemele de azi nu sunt disponibile încă. Revino la ora 02:00 GMT.</p>
+                </div>
+
+                <div id="blitz-already-done" class="hidden" style="margin-bottom:16px;">
+                    <p style="color:var(--text-secondary); margin-bottom:6px;">Scorul tău de azi:</p>
+                    <div class="blitz-final-score" id="blitz-done-score">0</div>
+                    <div style="color:var(--text-secondary); font-size:14px;">/ 25 puncte</div>
+                </div>
+
+                <button id="blitz-start-btn" class="btn btn-primary btn-lg hidden">Incepe Blitz</button>
+            </div>
+
+            <!-- Clasament Blitz -->
+            <div class="blitz-lb-tabs">
+                <button class="blitz-lb-tab active" data-blitz-lb="daily">Clasament Zilnic</button>
+                <button class="blitz-lb-tab" data-blitz-lb="alltime">All Time</button>
+            </div>
+
+            <div id="blitz-lb-daily-panel">
+                <table class="leaderboard-table">
+                    <thead><tr><th>#</th><th>Utilizator</th><th>Scor</th><th>Timp</th></tr></thead>
+                    <tbody id="blitz-lb-daily-body">
+                        <tr><td colspan="4" class="loading">Se incarca...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="blitz-lb-alltime-panel" class="hidden">
+                <table class="leaderboard-table">
+                    <thead><tr><th>#</th><th>Utilizator</th><th>Scor Total</th><th>Sesiuni</th></tr></thead>
+                    <tbody id="blitz-lb-alltime-body">
+                        <tr><td colspan="4" class="loading">Se incarca...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Problema activa -->
+        <div id="blitz-active" class="hidden">
+            <div class="blitz-header">
+                <div class="blitz-timer-wrap">
+                    <div id="blitz-countdown" class="blitz-countdown">60</div>
+                    <div class="blitz-timer-bar-wrap">
+                        <div id="blitz-timer-bar" class="blitz-timer-bar" style="width:100%"></div>
+                    </div>
+                    <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">secunde</div>
+                </div>
+                <div class="blitz-counter">
+                    <div class="blitz-counter-num"><span id="blitz-puzzle-num">1</span> <span style="color:var(--text-secondary);font-size:18px;">/ 25</span></div>
+                    <div class="blitz-counter-label">Problema</div>
+                </div>
+                <div class="blitz-score-wrap">
+                    <div class="blitz-score-num" id="blitz-score">0</div>
+                    <div class="blitz-score-label">Puncte</div>
+                </div>
+            </div>
+
+            <div class="blitz-layout">
+                <div class="blitz-board-wrap">
+                    <div id="blitz-board" style="width:480px;max-width:100%;"></div>
+                    <div class="board-info" style="margin-top:8px;">
+                        <p class="stipulation">2#</p>
+                        <div id="blitz-move-input-btns" class="move-input-btns hidden">
+                            <button id="btn-blitz-submit-move" class="btn btn-primary">Trimite soluția</button>
+                            <button id="btn-blitz-clear-move" class="btn btn-secondary">Șterge soluția</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="blitz-info">
+                    <div class="blitz-meta" id="blitz-authors"></div>
+                    <div class="blitz-meta" id="blitz-source"></div>
+                    <div id="blitz-feedback" class="blitz-feedback hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rezultat final -->
+        <div id="blitz-result" class="hidden">
+            <div class="blitz-result-card">
+                <h2>Blitz Completat! &#9889;</h2>
+                <div class="blitz-final-score" id="blitz-final-score">0</div>
+                <div style="color:var(--text-secondary);font-size:16px;margin-bottom:20px;">/ 25 puncte</div>
+                <div id="blitz-result-stats"></div>
+                <div style="margin-top:24px;">
+                    <button class="btn btn-primary" id="blitz-show-lb-btn">Vezi Clasamentul</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Sectiunea Indrumar dezlegari -->
+<section id="section-indrumar" class="section">
+    <div class="container">
+        <div class="indrumar">
+            <h2>Îndrumar dezlegări</h2>
+
+            <p class="indrumar-intro">În toate diagramele (cu excepția matului ajutor) albul este la mutare.</p>
+            <p class="indrumar-intro">Fiecare diagramă are un punctaj maxim de <strong>5 puncte</strong>, acordat după cum urmează:</p>
+
+            <div class="indrumar-section">
+                <h3><span class="stip-badge">2#</span> Diagrama cu 2 mutări</h3>
+                <p>5 puncte pentru indicarea cheii (prima mutare a albului).</p>
+            </div>
+
+            <div class="indrumar-section">
+                <h3><span class="stip-badge">3#</span> Diagrama cu 3 mutări</h3>
+                <div class="indrumar-subsection">
+                    <h4>La problemele cu amenințare</h4>
+                    <p>În cazul indicării corecte a cheii, cele 5 puncte se distribuie egal între:</p>
+                    <ul>
+                        <li>cheia însoțită de amenințare;</li>
+                        <li>variantele de „apărare" ale negrului până la mutarea 2 a albului inclusiv.</li>
+                    </ul>
+                    <p class="indrumar-note">Nu se acordă puncte doar pentru indicarea cheii!</p>
+                </div>
+                <div class="indrumar-subsection">
+                    <h4>La problemele cu zugzwang</h4>
+                    <p>În cazul indicării corecte a cheii, cele 5 puncte se distribuie egal între variantele de continuare ale negrului până la mutarea 2 a albului inclusiv.</p>
+                    <p class="indrumar-note">Nu se acordă puncte doar pentru indicarea cheii!</p>
+                </div>
+            </div>
+
+            <div class="indrumar-section">
+                <h3><span class="stip-badge">n#</span> Diagrama cu n mutări</h3>
+                <div class="indrumar-subsection">
+                    <h4>La problemele cu amenințare</h4>
+                    <p>În cazul indicării corecte a cheii, cele 5 puncte se distribuie egal între:</p>
+                    <ul>
+                        <li>cheia însoțită de amenințare;</li>
+                        <li>variantele de „apărare" ale negrului până la mutarea n−1 a albului inclusiv.</li>
+                    </ul>
+                    <p class="indrumar-note">Nu se acordă puncte doar pentru indicarea cheii!</p>
+                </div>
+                <div class="indrumar-subsection">
+                    <h4>La problemele cu zugzwang</h4>
+                    <p>În cazul indicării corecte a cheii, cele 5 puncte se distribuie egal între variantele de continuare ale negrului până la mutarea n−1 a albului inclusiv.</p>
+                    <p class="indrumar-note">Nu se acordă puncte doar pentru indicarea cheii!</p>
+                </div>
+            </div>
+
+            <div class="indrumar-section">
+                <h3><span class="stip-badge study-badge">Studiu</span> Albul mută și câștigă / Albul mută și face remiză</h3>
+                <p>Se punctează fiecare secvență de mutări corect indicată, în cadrul liniei principale de joc (cea în care negrul opune rezistența cea mai puternică, ducând la mutare unică pentru alb, <em>„only move"</em>). Concurentul poate indica soluția și ca „arbore de calcul".</p>
+            </div>
+
+            <div class="indrumar-section">
+                <h3><span class="stip-badge selfmate-badge">s2#</span> Invers 2 mutări (Selfmate)</h3>
+                <div class="indrumar-subsection">
+                    <h4>La problemele cu amenințare</h4>
+                    <p>În cazul indicării corecte a cheii, cele 5 puncte se distribuie egal între:</p>
+                    <ul>
+                        <li>cheia însoțită de amenințare;</li>
+                        <li>variantele de apărare ale negrului până la mutarea 2 a albului inclusiv.</li>
+                    </ul>
+                    <p class="indrumar-note">Nu se acordă puncte doar pentru indicarea cheii!</p>
+                </div>
+                <div class="indrumar-subsection">
+                    <h4>La problemele cu zugzwang</h4>
+                    <p>În cazul indicării corecte a cheii, cele 5 puncte se distribuie egal între variantele de continuare ale negrului până la mutarea 2 a albului inclusiv.</p>
+                    <p class="indrumar-note">Nu se acordă puncte doar pentru indicarea cheii!</p>
+                </div>
+            </div>
+
+            <div class="indrumar-section">
+                <h3><span class="stip-badge helpmate-badge">h2#</span> Ajutor 2 mutări (Helpmate)</h3>
+                <p>Cele 5 puncte se distribuie în cadrul numărului de soluții anunțat. Pentru ca o soluție să îi fie punctată, concurentul trebuie să o indice integral.</p>
+            </div>
+
+            <div class="indrumar-notice">
+                <p>În situația în care la o problemă (cu excepția matului ajutor) concurentul indică mai multe soluții (aceasta însemnând mutări ale albului în diverse faze), ele trebuie să fie <strong>toate valabile</strong>, în caz contrar urmând să primească <strong>0 puncte</strong> pentru respectiva problemă.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sectiunea Clasament -->
+<section id="section-leaderboard" class="section">
+    <div class="container">
+        <h2>Clasament</h2>
+
+        <!-- Selector categorie pentru clasament -->
+        <div class="lb-category-selector" id="lb-category-selector">
+            <button class="lb-cat-btn active" data-cat="mat2">Mat in 2</button>
+            <button class="lb-cat-btn" data-cat="mat3">Mat in 3</button>
+            <button class="lb-cat-btn" data-cat="matn">Mat in n</button>
+            <button class="lb-cat-btn" data-cat="study">Studii</button>
+            <button class="lb-cat-btn" data-cat="helpmate">Helpmate</button>
+            <button class="lb-cat-btn" data-cat="selfmate">Selfmate</button>
+        </div>
+
+        <div class="leaderboard-tabs">
+            <button class="lb-tab active" data-lb="daily">Clasament Zilnic</button>
+            <button class="lb-tab" data-lb="alltime">All Time</button>
+        </div>
+
+        <!-- Clasament Zilnic -->
+        <div id="lb-daily" class="lb-panel active">
+            <div class="lb-date-nav">
+                <button id="lb-date-prev" class="btn btn-sm btn-secondary">&larr;</button>
+                <span id="lb-date-display"></span>
+                <button id="lb-date-next" class="btn btn-sm btn-secondary">&rarr;</button>
+            </div>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Utilizator</th>
+                        <th>Probleme</th>
+                        <th>Scor</th>
+                        <th>Timp</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="lb-daily-body">
+                    <tr><td colspan="6" class="loading">Se incarca...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Clasament All Time -->
+        <div id="lb-alltime" class="lb-panel">
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Utilizator</th>
+                        <th>Scor Total</th>
+                        <th>Probleme Incercate</th>
+                        <th>Probleme Corecte</th>
+                        <th>Zile Jucate</th>
+                        <th>Inscris pe</th>
+                    </tr>
+                </thead>
+                <tbody id="lb-alltime-body">
+                    <tr><td colspan="7" class="loading">Se incarca...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<!-- Dialog promovare pion -->
+<div id="promotion-dialog" class="promotion-overlay hidden">
+    <div class="promotion-modal">
+        <h3>Transforma pionul in:</h3>
+        <div class="promotion-pieces" id="promotion-pieces">
+            <button class="promotion-btn" data-piece="Q" title="Dama">
+                <img src="img/chesspieces/wQ.png" alt="Dama">
+                <span>Dama</span>
+            </button>
+            <button class="promotion-btn" data-piece="R" title="Turn">
+                <img src="img/chesspieces/wR.png" alt="Turn">
+                <span>Turn</span>
+            </button>
+            <button class="promotion-btn" data-piece="B" title="Nebun">
+                <img src="img/chesspieces/wB.png" alt="Nebun">
+                <span>Nebun</span>
+            </button>
+            <button class="promotion-btn" data-piece="N" title="Cal">
+                <img src="img/chesspieces/wN.png" alt="Cal">
+                <span>Cal</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <p>Probleme din baza de date <a href="https://www.yacpdb.org/" target="_blank" rel="noopener">YACPDB</a> | Solving Corner</p>
+    </div>
+</footer>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="lib/chessboard-1.0.0.min.js"></script>
+<script src="js/app.js?v=13"></script>
+</body>
+</html>

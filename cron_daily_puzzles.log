@@ -1,0 +1,18 @@
+[2026-03-18 05:47:41] === START CRON ===
+[2026-03-18 05:47:41] PHP version: 7.4.33
+[2026-03-18 05:47:41] Working dir: /home/sahclubdrobeta/public_html/solving
+[2026-03-18 05:47:41] Conexiune DB: OK
+[2026-03-18 05:47:41] === Selectie Probleme Zilnice pentru 2026-03-18 ===
+[2026-03-18 05:47:41] Probleme disponibile (neutilizate): 90
+[2026-03-18 05:47:41]   Problema 1: puzzle_id=161
+[2026-03-18 05:47:41]   Problema 2: puzzle_id=134
+[2026-03-18 05:47:41]   Problema 3: puzzle_id=110
+[2026-03-18 05:47:41]   Problema 4: puzzle_id=166
+[2026-03-18 05:47:41]   Problema 5: puzzle_id=192
+[2026-03-18 05:47:41] === Selectie completa: 5 probleme pentru 2026-03-18 ===
+[2026-03-18 05:56:05] === START CRON ===
+[2026-03-18 05:56:05] PHP version: 7.4.33
+[2026-03-18 05:56:05] Working dir: /home/sahclubdrobeta/public_html/solving
+[2026-03-18 05:56:05] Conexiune DB: OK
+[2026-03-18 05:56:05] === Selectie Probleme Zilnice pentru 2026-03-18 ===
+[2026-03-18 05:56:05] Problemele pentru 2026-03-18 sunt deja selectate. Skip.
